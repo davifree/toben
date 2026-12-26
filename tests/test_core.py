@@ -1,14 +1,16 @@
 """Fast tests: no model weights needed."""
 
 import json
+import subprocess
+import sys
 
 import numpy as np
 import pytest
 
 from toben.config import DEFAULT_TIERS, load_config
 from toben.router import RouteResult, pick_tier, tier_probs
-from toben.serve import handle
-from toben.weights import verify
+from toben.serve import _download_reporter, handle
+from toben.weights import _byte_counter, verify
 
 
 def test_tier_probs_sum_to_one_and_order():
@@ -89,3 +91,26 @@ def test_tier_numbers_ship_in_the_package():
 
     lr = json.loads(TIER_LR.read_text(encoding="utf-8"))
     assert len(lr["coef"]) == 11 and len(lr["theta"]) == 3
+
+
+def test_download_reporter_sends_each_percent_once(capsys):
+    on_bytes = _download_reporter()
+    for done in (0, 1, 500, 501, 1000):
+        on_bytes(done, 1000)
+    sent = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [m["progress"] for m in sent] == [0.0, 0.5, 1.0]
+    assert all(m["event"] == "status" for m in sent)
+
+
+def test_byte_counter_adds_up_a_download():
+    seen = []
+    bar = _byte_counter(lambda done, total: seen.append((done, total)))(total=100, initial=10)
+    bar.update(40)
+    bar.update(50)
+    assert seen == [(50, 100), (100, 100)]
+
+
+def test_importing_toben_does_not_import_torch():
+    # serve-stdio must report progress before the slow torch import.
+    code = "import sys, toben, toben.serve; sys.exit('torch' in sys.modules)"
+    assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0

@@ -8,6 +8,7 @@ runs offline from that folder. The tier step's 14 numbers ship inside the packag
 """
 
 import hashlib
+import inspect
 import os
 from pathlib import Path
 
@@ -65,8 +66,31 @@ def verify(folder: Path, expected: dict[str, str] | None = None) -> None:
             raise RuntimeError(f"model file is corrupt or changed: {path} (delete the folder)")
 
 
-def ensure_weights(on_progress=None) -> Path:
-    """Return the model folder, downloading the model first if it isn't there yet."""
+def _byte_counter(on_bytes):
+    """A silent tqdm class that calls on_bytes(done, total) as a file downloads."""
+    from tqdm import tqdm
+
+    class ByteCounter(tqdm):
+        def __init__(self, *args, **kwargs):
+            kwargs.pop("name", None)
+            self._done = kwargs.get("initial") or 0
+            self._size = kwargs.get("total")
+            super().__init__(*args, **{**kwargs, "disable": True})
+
+        def update(self, n=1):
+            self._done += n or 0
+            if self._size:
+                on_bytes(min(self._done, self._size), self._size)
+
+    return ByteCounter
+
+
+def ensure_weights(on_progress=None, on_bytes=None) -> Path:
+    """Return the model folder, downloading the model first if it isn't there yet.
+
+    on_progress(text) is told that a download starts; on_bytes(done, total) follows the
+    encoder file, which is nearly all of it (only if huggingface_hub can report it).
+    """
     folder = model_dir()
     if is_downloaded(folder):
         return folder
@@ -78,8 +102,12 @@ def ensure_weights(on_progress=None) -> Path:
     if on_progress:
         on_progress(f"downloading the toben model (~285 MB, once) to {folder}")
     folder.mkdir(parents=True, exist_ok=True)
+    can_report = "tqdm_class" in inspect.signature(hf_hub_download).parameters
     for name in FILES:
-        hf_hub_download(REPO_ID, name, revision=REVISION, local_dir=folder)
+        extra = {}
+        if on_bytes and can_report and name == "encoder_fp16.pt":
+            extra["tqdm_class"] = _byte_counter(on_bytes)
+        hf_hub_download(REPO_ID, name, revision=REVISION, local_dir=folder, **extra)
     if _pinned():
         verify(folder)
     return folder

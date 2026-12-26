@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "toben"
-version = "2.1.0"
+version = "2.2.0"
 description = "Pick the cheapest Claude model that can do the job. Runs locally."
 readme = "README.md"
 license = "MIT"

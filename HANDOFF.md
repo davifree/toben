@@ -1,4 +1,4 @@
-**Status: toben 2.1.0 released** (updated 2026-12-17)
+**Status: toben 2.1.0 released** (updated 2026-12-25)
 
 ## Goal
 toben: a Claude Code card that routes each prompt to the cheapest model that can do it, with a
@@ -22,10 +22,17 @@ local router. Published on PyPI, Hugging Face and GitHub, with the full history 
   writes `site/public/` (gitignored; Vercel runs the build). Look from the claude.ai design
   artifact "Token Manager waitlist page" (Site B); copy follows the README, not the design's
   pre-launch waitlist text (no waitlist, login or Codex/OpenCode: none of those exist).
-- Tests: 15 pytest (slow ones compare with the MVP), 3 mod tests, ruff clean, CI green.
+- Tests: 18 pytest (slow ones compare with the MVP), 5 mod tests, ruff clean, CI green.
 
 ## In progress
-- Nothing. toben.dev is live; `site/` was merged into `main` (PR #2), and Vercel builds
+- 2.2.0, not released yet: a progress bar on the card while the router starts (first Route or
+  Auto). `serve-stdio` status lines carry an optional `progress` (0 to 1): real bytes for the
+  download, rough shares per step for the load. With an older toben package the card shows a bar
+  without a percentage, plus seconds. `import toben` no longer imports torch, so progress starts
+  at once. Also fixed: after a first Route that took over 8 s, the card stayed on "routing…"
+  and ignored Route; it now says "router ready, press Route".
+  To ship: merge to `main` (the mod), then the GitHub release `v2.2` (PyPI package).
+- toben.dev is live; `site/` was merged into `main` (PR #2), and Vercel builds
   production from `main`, so site edits go live on push.
 
 ## Decisions / gotchas
