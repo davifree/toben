@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 const ABOVE = {
   plugin: 'toben',
@@ -86,5 +86,80 @@ test('a new session draws the card before its first message', async ($, on) => {
   const ui = await $.ui.mount({ ...ABOVE, requestId: 'above-new', surface: 'desktop' })
   expect(await ui.find({ type: 'Button', label: 'Route' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /then Route/ })).toBeDefined()
+  await ui.unmount()
+})
+
+// A stand-in router: the test sends its lines; reads wait for the next one.
+function fakeRouter(on: any) {
+  const lines: string[] = []
+  let wake: null | (() => void) = null
+  on('process.open', () => ({ value: { token: 'child-1' } }))
+  on('process.send', (_: any, e: any) => {
+    const { id } = JSON.parse(e.text)
+    say({ id, ok: true, result: { tier: 1, model: 'haiku', confidence: 0.96 } })
+    return { value: undefined }
+  })
+  on('process.read', async () => {
+    while (!lines.length) await new Promise<void>(resolve => (wake = resolve))
+    return { value: { stream: 'stdout', text: lines.shift()! } }
+  })
+  function say(msg: object) {
+    lines.push(JSON.stringify(msg) + '\n')
+    wake?.()
+  }
+  return { say }
+}
+
+test('the first Route shows a progress bar while the model loads, then can route', async ($, on) => {
+  const clock = mock.clock(on)
+  on('prompt.read', () => ({ value: { text: 'fix the typo', cursor: 0 } }))
+  on('session.model', () => ({ value: 'claude-opus-5-5' }))
+  const router = fakeRouter(on)
+  const ui = await $.ui.mount({ ...ABOVE, requestId: 'above-load', surface: 'desktop' })
+  expect(await ui.find({ key: 'load' })).toBeUndefined()
+
+  const press = ui.press({ plugin: 'toben', key: 'route' })
+  await clock.settle()
+  // A router that reports no figure (toben before 2.2) still gets a bar that counts up.
+  router.say({ event: 'status', text: 'loading the model' })
+  await clock.advance(2000)
+  expect(await ui.find({ key: 'load', text: /loading the model.*2s/ })).toBeDefined()
+  expect(await ui.find({ key: 'load', text: /%/ })).toBeUndefined()
+
+  router.say({ event: 'status', text: 'loading the model', progress: 0.4 })
+  await clock.advance(1000)
+  expect(await ui.find({ key: 'load', text: /40% · 3s/ })).toBeDefined()
+
+  // The press gives up after 8 s; the bar stays until the router is ready.
+  await clock.advance(6000)
+  await press
+  expect(await ui.find({ key: 'load' })).toBeDefined()
+  router.say({ event: 'ready' })
+  await clock.advance(1000)
+  expect(await ui.find({ key: 'load' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /router ready, press Route/ })).toBeDefined()
+
+  // Pressing Route again works, with no bar this time.
+  await ui.press({ plugin: 'toben', key: 'route' })
+  await clock.settle()
+  expect(await ui.find({ type: 'Text', text: /routed to haiku/ })).toBeDefined()
+  expect(await ui.find({ key: 'load' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('a load that fails replaces the bar with the error', async ($, on) => {
+  const clock = mock.clock(on)
+  on('prompt.read', () => ({ value: { text: 'fix the typo', cursor: 0 } }))
+  on('session.model', () => ({ value: 'claude-opus-5-5' }))
+  const router = fakeRouter(on)
+  const ui = await $.ui.mount({ ...ABOVE, requestId: 'above-fail', surface: 'desktop' })
+  const press = ui.press({ plugin: 'toben', key: 'route' })
+  await clock.advance(9000)
+  await press
+  expect(await ui.find({ key: 'load' })).toBeDefined()
+  router.say({ event: 'fatal', text: 'no disk space' })
+  await clock.advance(1000)
+  expect(await ui.find({ key: 'load' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /no disk space/ })).toBeDefined()
   await ui.unmount()
 })

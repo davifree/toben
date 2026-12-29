@@ -6,7 +6,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Child, Register } from 'claude-code'
 
-import type { Card, Routed } from '../types'
+import type { Card, Load, Routed } from '../types'
 
 const card = atom({ plugin: 'toben', key: 'card' } as const, {
   enabled: false,
@@ -16,7 +16,7 @@ const card = atom({ plugin: 'toben', key: 'card' } as const, {
 } as Card)
 
 type Reply = { ok: boolean; result?: Routed; error?: string }
-type Message = Reply & { event?: string; text?: string; id?: number }
+type Message = Reply & { event?: string; text?: string; progress?: number; id?: number }
 
 const PICKER_NAME = 'toben'
 const FALLBACK_MODEL = 'sonnet' // used when routing fails, so the turn still runs
@@ -40,6 +40,11 @@ async function setCard($: any, patch: Partial<Card>) {
   await update($, card, c => ({ ...c, ...patch }))
 }
 
+// Changes the progress bar, if it is still up: a late tick must not bring it back.
+async function setLoad($: any, patch: Partial<Load>) {
+  await update($, card, c => (c.load ? { ...c, load: { ...c.load, ...patch } } : c))
+}
+
 function settleStart(error?: Error) {
   const done = router.onReady
   router.onReady = null
@@ -54,7 +59,7 @@ async function onLine($: any, line: string) {
   } catch {
     return
   }
-  if (msg.event === 'status') await setCard($, { note: msg.text ?? '' })
+  if (msg.event === 'status') await setLoad($, { text: msg.text ?? '', progress: msg.progress })
   else if (msg.event === 'ready') settleStart()
   else if (msg.event === 'fatal') settleStart(new Error(msg.text ?? 'the router failed to start'))
   else if (typeof msg.id === 'number' && router.pending.has(msg.id)) {
@@ -91,13 +96,30 @@ async function readLoop($: any, token: Child) {
   router.pending.clear()
 }
 
-// Starts `toben serve-stdio` once; resolves when it says "ready".
+// Starts `toben serve-stdio` once; resolves when it says "ready". The card shows a progress
+// bar meanwhile, and the error if it fails, even when nobody waits for the answer any more.
 async function start($: any) {
   if (router.ready) return router.ready
   const ready = new Promise<void>((resolve, reject) => {
     router.onReady = error => (error ? reject(error) : resolve())
   })
   router.ready = ready
+  await setCard($, { load: { text: 'starting the router', seconds: 0 } })
+  let seconds = 0
+  // Counts up between the router's own reports, so a slow step still looks alive.
+  const tick = $.clock.every(1000, () => setLoad($, { seconds: ++seconds }))
+  try {
+    await launch($, ready)
+    await setCard($, { load: null })
+  } catch (e) {
+    await setCard($, { load: null, phase: 'error', note: e instanceof Error ? e.message : String(e) })
+    throw e
+  } finally {
+    tick.cancel()
+  }
+}
+
+async function launch($: any, ready: Promise<void>) {
   try {
     const opened = await $.process.open({ argv: [router.command, 'serve-stdio'] })
     router.child = opened.token
@@ -117,12 +139,10 @@ async function start($: any) {
 
 // Warms the router in the background so the first prompt isn't slowed by the model load.
 async function warm($: any) {
-  await setCard($, { phase: 'starting', note: 'starting the router' })
   try {
     await start($)
-    await setCard($, { phase: 'idle', note: '' })
-  } catch (e) {
-    await setCard($, { phase: 'error', note: e instanceof Error ? e.message : String(e) })
+  } catch {
+    // start() has put the error on the card
   }
 }
 
@@ -171,7 +191,9 @@ async function routePrompt($: any, text: string, budgetMs: number): Promise<stri
   try {
     const reply = await Promise.race([ask($, text), timeout])
     if (reply.error === STILL_STARTING) {
-      await setCard($, { phase: 'starting', note: 'router starting, press Route again in a moment' })
+      // Shown once the progress bar is gone, or now if the router is just slow to answer.
+      const { load } = await read($, card)
+      await setCard($, { phase: 'idle', note: load ? 'router ready, press Route' : 'no answer yet, press Route again' })
       return null
     }
     if (!reply.ok || !reply.result) throw new Error(reply.error ?? 'no answer from the router')
@@ -188,7 +210,7 @@ async function routePrompt($: any, text: string, budgetMs: number): Promise<stri
 // The Route button: route what is typed in the prompt box now; the next prompt sent uses it.
 async function routeDraft($: any) {
   const { phase } = await read($, card)
-  if (phase === 'starting' || phase === 'routing') return
+  if (router.onReady || phase === 'routing') return // still loading, or already routing
   const { text } = await $.prompt.read()
   if (!text.trim()) {
     await setCard($, { phase: 'idle', note: 'Type a prompt first, then press Route.' })
@@ -300,7 +322,7 @@ export const register: Register = (on, options) => {
   // The card above the message box: Route, Auto and Details, the last pick, and its details.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
-    const { Box, Button, Text } = $.ui.resolve(e)
+    const { Box, Button, Progress, Text } = $.ui.resolve(e)
     const c = await read($, card)
     const auto = c.enabled || (await isTobenModel($))
 
@@ -310,7 +332,8 @@ export const register: Register = (on, options) => {
     ) : (
       <Text dimColor>Type a prompt, then Route</Text>
     )
-    if (c.phase === 'starting' || c.phase === 'routing') status = <Text color="claude">routing…</Text>
+    if (c.load) status = <Text color="claude">getting the router ready…</Text>
+    else if (c.phase === 'routing') status = <Text color="claude">routing…</Text>
     else if (c.phase === 'error') status = <Text color="error">{c.note}</Text>
     else if (c.note) status = <Text dimColor>{c.note}</Text>
     else if (c.last) {
@@ -340,6 +363,15 @@ export const register: Register = (on, options) => {
     )
 
     const rows: any[] = [header]
+    if (c.load) {
+      const { text, progress, seconds } = c.load
+      const percent = progress === undefined ? '' : `${Math.round(progress * 100)}% · `
+      rows.push(
+        <Box key="load">
+          <Progress label={text || 'loading'} value={progress} valueText={`${percent}${seconds}s`} color="claude" />
+        </Box>,
+      )
+    }
     if (c.expanded && c.last?.fields) {
       const last = c.last
       // As many columns as fit the card's width: the four tier chances in the first, the 11

@@ -42,7 +42,14 @@ def pick_tier(probs, threshold: float) -> int:
 
 
 class Router:
-    def __init__(self, model_dir: str | Path | None = None, config: dict | None = None):
+    def __init__(
+        self,
+        model_dir: str | Path | None = None,
+        config: dict | None = None,
+        on_step=None,
+    ):
+        """on_step(fraction) is called as the model loads, from 0 to 1."""
+        step = on_step or (lambda fraction: None)
         import torch
         from safetensors.torch import load_file
         from transformers import AutoTokenizer
@@ -53,7 +60,9 @@ class Router:
         folder = Path(model_dir) if model_dir else ensure_weights()
         self.config = config or load_config()
         self.tok = AutoTokenizer.from_pretrained(str(folder))
+        step(0.25)
         self.model = MultiHeadEncoder(str(folder))
+        step(0.9)
         if (folder / "encoder.safetensors").is_file():
             state = load_file(str(folder / "encoder.safetensors"))
         else:
@@ -63,6 +72,7 @@ class Router:
             {k: v.float() if v.is_floating_point() else v for k, v in state.items()}
         )
         self.model.eval()
+        step(1.0)
         lr = json.loads(TIER_LR.read_text(encoding="utf-8"))
         self.coef = np.array(lr["coef"], dtype=np.float64)
         self.theta = np.array(lr["theta"], dtype=np.float64)

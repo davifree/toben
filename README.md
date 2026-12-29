@@ -48,9 +48,9 @@ path of the `toben` command (`where toben` on Windows, `which toben` elsewhere).
 
 Or press **Auto** to route every prompt you send, with no button press.
 
-The first route of a session starts the router, which takes a few seconds ("router
-starting"). After that a route takes about 55 ms. In a new desktop session the card appears
-after your first message.
+The first route of a session starts the router, which takes a few seconds (a progress bar
+on the card shows how far along it is). After that a route takes about 55 ms. In a new desktop
+session the card appears after your first message.
 
 From a terminal:
 
