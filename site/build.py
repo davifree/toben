@@ -210,7 +210,7 @@ HOME = f"""
   <div class="wrap">
     <div class="band-copy">
       <h2>Install it in two minutes.</h2>
-      <p>toben 2.1 is out. Install the router, download the model once, then add the card to Claude Code.</p>
+      <p>toben v0.2.1 is out. Install the router, download the model once, then add the card to Claude Code.</p>
     </div>
     <div class="band-steps">
       <span class="label">1 · The router (Python 3.11+)</span>
@@ -362,13 +362,13 @@ tier 1 -> haiku (95% confident)''')}
 
 # ---------------------------------------------------------------- Build log
 VERSIONS = [
-    ("v1.1", "Nov 30", "First draft", "Sentence embeddings or TF-IDF, then logistic regression. Scored well on Claude-written messages, but couldn't say why.", "0.080*", "0.054*"),
-    ("v1.2", "Dec 3", "Features you can explain", "A restart: multinomial regression on three hand-made features a person can read.", "0.348", "0.107"),
-    ("v1.3", "Dec 3–5", "Tiers are ordered", "Ordinal regression, plus one threshold that turns “how cautious” into a single knob.", "0.250", "0.223"),
-    ("v1.4", "Dec 6", "Borrowing NVIDIA's judgement", "Features from NVIDIA's prompt-complexity classifier.", "0.241", "0.259"),
-    ("v1.5", "Dec 6", "Both together", "NVIDIA's scores and the hand-made features, nine in all.", "0.161", "0.232"),
-    ("v1.6", "Dec 9", "Task types", "NVIDIA's task-type probabilities join in: 21 features.", "0.125", "0.241"),
-    ("v1.7", "Dec 9", "Better hand-made features", "Log word count, is-it-a-question, scope words.", "0.116", "0.250"),
+    ("v0.1.1", "Nov 30", "First draft", "Sentence embeddings or TF-IDF, then logistic regression. Scored well on Claude-written messages, but couldn't say why.", "0.080*", "0.054*"),
+    ("v0.1.2", "Dec 3", "Features you can explain", "A restart: multinomial regression on three hand-made features a person can read.", "0.348", "0.107"),
+    ("v0.1.3", "Dec 3–5", "Tiers are ordered", "Ordinal regression, plus one threshold that turns “how cautious” into a single knob.", "0.250", "0.223"),
+    ("v0.1.4", "Dec 6", "Borrowing NVIDIA's judgement", "Features from NVIDIA's prompt-complexity classifier.", "0.241", "0.259"),
+    ("v0.1.5", "Dec 6", "Both together", "NVIDIA's scores and the hand-made features, nine in all.", "0.161", "0.232"),
+    ("v0.1.6", "Dec 9", "Task types", "NVIDIA's task-type probabilities join in: 21 features.", "0.125", "0.241"),
+    ("v0.1.7", "Dec 9", "Better hand-made features", "Log word count, is-it-a-question, scope words.", "0.116", "0.250"),
 ]
 posts = "".join(
     f'<a class="post" href="{REPO}/blob/main/history/{v}/VERSION.md">'
@@ -383,10 +383,10 @@ LOG = f"""
 </section>
 
 <section class="wrap feature">
-  <a href="{REPO}/blob/main/history/v2.1/VERSION.md">
+  <a href="{REPO}/blob/main/history/v0.2.1/VERSION.md">
     <div class="art" aria-hidden="true"><div style="height:30%"></div><div style="height:50%"></div><div class="hi" style="height:72%"></div><div style="height:92%"></div></div>
     <div class="txt">
-      <span class="meta">v2.1 · Dec 12–16 · the version toben runs today</span>
+      <span class="meta">v0.2.1 · Dec 12–16 · the version toben runs today</span>
       <h2>Training its own encoder</h2>
       <p>Instead of borrowing NVIDIA's idea of complexity, a DeBERTa-v3-small encoder learns 11 fields from a rubric (scope, risk, reasoning depth…), and an ordinal model reads those. The first version that keeps under-routing low <em>and</em> halves over-routing: 0.117 under, 0.107 over.</p>
       <span class="more">Read the write-up →</span>
@@ -402,7 +402,7 @@ LOG = f"""
     <a class="btn btn-dark" href="{REPO}/tree/main/history">Browse history/</a>
   </div>
 </section>
-<p class="wrap small" style="margin:-64px auto 88px;font-size:13px;color:#6A665F">* v1.1 scored with plain argmax on the earlier dataset. v2.1 is scored on a new, bigger and harder one (486 validation messages).</p>
+<p class="wrap small" style="margin:-64px auto 88px;font-size:13px;color:#6A665F">* v0.1.1 scored with plain argmax on the earlier dataset. v0.2.1 is scored on a new, bigger and harder one (486 validation messages).</p>
 """
 
 # ---------------------------------------------------------------- About
@@ -425,7 +425,7 @@ ABOUT = """
       <div><strong>11.7%</strong><span>routed too low, the costly mistake, and the one we work hardest to cut</span></div>
       <div><strong>~55 ms</strong><span>per route on a laptop CPU, with a ~285 MB model</span></div>
     </div>
-    <p class="small">Validation results for toben 2.1 (486 messages). English only, trained on coding prompts.</p>
+    <p class="small">Validation results for toben v0.2.1 (486 messages). English only, trained on coding prompts.</p>
   </div>
 </section>
 
@@ -449,7 +449,7 @@ GET_STARTED = f"""
 <section class="wrap page-hero">
   <h1 class="h-display">Get started</h1>
   <p class="lede">Hand it to Claude, or do it yourself in three steps. About two minutes either way.</p>
-  <div class="banner"><span>toben 2.1 is out on PyPI. Free and MIT-licensed.</span><a href="{PYPI}">View on PyPI →</a></div>
+  <div class="banner"><span>toben v0.2.1 is out on PyPI (as 2.1.0). Free and MIT-licensed.</span><a href="{PYPI}">View on PyPI →</a></div>
 </section>
 
 {setup_prompt_section()}
@@ -506,7 +506,7 @@ NOT_FOUND = """
 PAGES = {
     "index.html": ("none", "", "toben picks the cheapest Claude model that can do the job, locally, before you spend a token.", HOME),
     "docs.html": ("docs", "Docs", "Install, configure and use toben, the local model router for Claude Code.", DOCS),
-    "log.html": ("log", "Build log", "Every version of the toben router, from the first draft to v2.1, with its numbers.", LOG),
+    "log.html": ("log", "Build log", "Every version of the toben router, from the first draft to v0.2.1, with its numbers.", LOG),
     "about.html": ("about", "About", "Why toben exists, what it stands for, and how well it routes.", ABOUT),
     "get-started.html": ("start", "Get started", "Install toben and add the card to Claude Code in three steps.", GET_STARTED),
     "404.html": ("none", "Not found", "Page not found.", NOT_FOUND),

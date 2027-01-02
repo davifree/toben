@@ -1,4 +1,4 @@
-# v1.4: Features from NVIDIA's prompt classifier
+# v0.1.4 (was v1.4): Features from NVIDIA's prompt classifier
 
 *Dec 6, 2026. Written by Claude from the build notes; everything else in this folder is as it was then.*
 

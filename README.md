@@ -104,8 +104,8 @@ weak), over-routing 10.7 % (stronger than needed). English only, trained on codi
 
 ## The road
 
-This is toben 2.1. Every earlier version of the router, from the first draft (v1.1) to the
-last one built on NVIDIA's prompt classifier (v1.7), is in [history/](history/README.md) with
+This is toben v0.2.1 (on PyPI as 2.1.0; versions were renumbered, see [CHANGES.md](CHANGES.md)). Every earlier version of the router, from the first draft (v0.1.1) to the
+last one built on NVIDIA's prompt classifier (v0.1.7), is in [history/](history/README.md) with
 its code, scripts, results and a short write-up. [history/DATA.md](history/DATA.md) explains
 the dataset, and [history/data/labels.jsonl](history/data/labels.jsonl) has the published
 labels. Each version's model is on Hugging Face under its own tag, and each version has a

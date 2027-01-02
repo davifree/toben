@@ -120,7 +120,7 @@ test('the first Route shows a progress bar while the model loads, then can route
 
   const press = ui.press({ plugin: 'toben', key: 'route' })
   await clock.settle()
-  // A router that reports no figure (toben before 2.2) still gets a bar that counts up.
+  // A router that reports no figure (toben before 0.2.2, including PyPI 2.1.0) still gets a bar that counts up.
   router.say({ event: 'status', text: 'loading the model' })
   await clock.advance(2000)
   expect(await ui.find({ key: 'load', text: /loading the model.*2s/ })).toBeDefined()

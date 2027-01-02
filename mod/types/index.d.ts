@@ -13,7 +13,7 @@ export type Routed = {
 /** The router getting ready: importing, downloading or loading the model. */
 export type Load = {
   text: string
-  /** 0 to 1; absent when the router doesn't say (toben before 2.2). */
+  /** 0 to 1; absent when the router doesn't say (toben before 0.2.2, including PyPI 2.1.0). */
   progress?: number
   /** Whole seconds since the router was started. */
   seconds: number

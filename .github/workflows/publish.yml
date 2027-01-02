@@ -1,4 +1,6 @@
-# Publishes to PyPI when a v2+ GitHub release is published (or by hand).
+# Publishes to PyPI when a GitHub release from v0.2.2 on is published (or by hand).
+# v0.1.x and v0.2.1 are history (v0.2.1 is already on PyPI as 2.1.0) and never publish;
+# the old names v1.x and v2.1 are skipped too.
 # Uses PyPI trusted publishing: no token is stored anywhere.
 name: publish
 
@@ -9,7 +11,10 @@ on:
 
 jobs:
   pypi:
-    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.release.tag_name, 'v1.')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !(startsWith(github.event.release.tag_name, 'v0.1.') || github.event.release.tag_name == 'v0.2.1' ||
+        startsWith(github.event.release.tag_name, 'v1.') || github.event.release.tag_name == 'v2.1')
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

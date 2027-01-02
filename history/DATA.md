@@ -9,11 +9,11 @@ This is where every message came from, how it was labelled, and what you can dow
 
 | Used by | Messages | Where they came from | Labels |
 |---|---|---|---|
-| v1.1 | 773 | Written by Claude: one file per tier plus 40 "contrast" groups (the same topic at different tiers). See `v1.1/data/raw/`. | Tier, by Claude following `v1.1/data/RUBRIC.md` |
-| v1.2 to v1.7 | 773 | The same messages, with fixed train / val / test splits | The same tiers |
-| v2.1 | 3,213 | Four sources, below | 11 field scores + tier, by Claude Opus 5.5 following `v2.1/data/FIELDS.md` and `RUBRIC.md` |
+| v0.1.1 | 773 | Written by Claude: one file per tier plus 40 "contrast" groups (the same topic at different tiers). See `v0.1.1/data/raw/`. | Tier, by Claude following `v0.1.1/data/RUBRIC.md` |
+| v0.1.2 to v0.1.7 | 773 | The same messages, with fixed train / val / test splits | The same tiers |
+| v0.2.1 | 3,213 | Four sources, below | 11 field scores + tier, by Claude Opus 5.5 following `v0.2.1/data/FIELDS.md` and `RUBRIC.md` |
 
-### The four sources behind v2.1
+### The four sources behind v0.2.1
 
 | Source | Rows | Published? | What it is |
 |---|---|---|---|
@@ -22,9 +22,9 @@ This is where every message came from, how it was labelled, and what you can dow
 | `arena`, `devgpt` | 993 | yes | First prompts from two public datasets, filtered to English coding requests of 4 to 300 words. `scripts/public_sample.py` |
 | `real` | 757 | **no** | David's own Claude Code messages, from his session logs. `scripts/extract_history.py`, `clean_history.py` |
 
-David's own messages are what made v2.1 realistic: real requests are short, refer to files
+David's own messages are what made v0.2.1 realistic: real requests are short, refer to files
 and earlier turns, and are rarely tier 4. They are also private (paths, project names, maybe
-keys), so they never left his computer, and the rubric only quotes them paraphrased. The v2.1
+keys), so they never left his computer, and the rubric only quotes them paraphrased. The v0.2.1
 model on Hugging Face was trained with them; the text itself is not published anywhere.
 
 ## How the labels were made
@@ -46,7 +46,7 @@ model on Hugging Face was trained with them; the text itself is not published an
 
 ## What you can download
 
-[`data/labels.jsonl`](data/labels.jsonl): the 2,456 published rows of the v2.1 dataset
+[`data/labels.jsonl`](data/labels.jsonl): the 2,456 published rows of the v0.2.1 dataset
 (everything except `real`), one JSON object per line:
 
 - `id`, `source`, `split` (train 1,712 / val 372 / test 372), `group`

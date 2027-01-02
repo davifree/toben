@@ -1,4 +1,4 @@
-# v1.7: Better hand-made features (last NVIDIA version)
+# v0.1.7 (was v1.7): Better hand-made features (last NVIDIA version)
 
 *Dec 9, 2026. Written by Claude from the build notes; everything else in this folder is as it was then.*
 
@@ -15,7 +15,7 @@ The same 773 messages.
 
 ## Results
 
-Validation at 0.36: under **0.116**, over 0.250. Ties v1.6 at its best threshold; cross-validation on train favoured the new features.
+Validation at 0.36: under **0.116**, over 0.250. Ties v0.1.6 at its best threshold; cross-validation on train favoured the new features.
 
 ## Why it moved on
 

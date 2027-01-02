@@ -1,4 +1,4 @@
-# v1.5: NVIDIA + hand-made features
+# v0.1.5 (was v1.5): NVIDIA + hand-made features
 
 *Dec 6, 2026. Written by Claude from the build notes; everything else in this folder is as it was then.*
 

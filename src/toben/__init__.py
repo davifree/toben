@@ -1,6 +1,6 @@
 """toben: pick the cheapest Claude model that can do the job, on your own computer."""
 
-__version__ = "2.2.0"
+__version__ = "0.2.2"
 __all__ = ["RouteResult", "Router", "__version__"]
 
 

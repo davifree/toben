@@ -1,4 +1,4 @@
-# v1.1: First draft: embeddings + logistic regression
+# v0.1.1 (was v1.1): First draft: embeddings + logistic regression
 
 *Nov 30, 2026. Written by Claude from the build notes; everything else in this folder is as it was then.*
 

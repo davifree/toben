@@ -1,4 +1,4 @@
-# v1.3: Ordinal LR and a threshold
+# v0.1.3 (was v1.3): Ordinal LR and a threshold
 
 *Dec 3-5, 2026. Written by Claude from the build notes; everything else in this folder is as it was then.*
 

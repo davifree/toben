@@ -1,4 +1,4 @@
-# v2.1: Own encoder: DeBERTa → 11 fields → ordinal LR
+# v0.2.1 (was v2.1): Own encoder: DeBERTa → 11 fields → ordinal LR
 
 *Dec 12-16, 2026. Written by Claude from the build notes; everything else in this folder is as it was then.*
 
@@ -27,8 +27,8 @@ the gap is what a better encoder could still win.
 
 ## Where it is now
 
-This is the model toben 2.1.0 runs. Next versions will be v2.2 and up.
+This is the model toben v0.2.1 runs (on PyPI as toben 2.1.0). Next versions will be v0.2.2 and up.
 
 ## Model
 
-On Hugging Face: [Davi876598/token-manager-router-model](https://huggingface.co/Davi876598/token-manager-router-model/tree/v2.1), the repo root at tag `v2.1` (`encoder_fp16.pt`, tokenizer, `config.json`, `tier_lr.joblib`).
+On Hugging Face: [Davi876598/token-manager-router-model](https://huggingface.co/Davi876598/token-manager-router-model/tree/v2.1), the repo root at tag `v2.1` (the old name of v0.2.1) (`encoder_fp16.pt`, tokenizer, `config.json`, `tier_lr.joblib`).

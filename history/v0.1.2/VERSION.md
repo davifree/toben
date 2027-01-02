@@ -1,4 +1,4 @@
-# v1.2: Option 8 begins: multinomial LR on hand-made features
+# v0.1.2 (was v1.2): Option 8 begins: multinomial LR on hand-made features
 
 *Dec 3, 2026. Written by Claude from the build notes; everything else in this folder is as it was then.*
 
@@ -10,7 +10,7 @@ plain multinomial logistic regression (`scripts/train_lr.py`, `router8/`).
 
 ## Data
 
-The same 773 messages and splits as v1.1 (`data/messages.jsonl`).
+The same 773 messages and splits as v0.1.1 (`data/messages.jsonl`).
 
 ## Results
 
