@@ -15,7 +15,7 @@ Where the new numbers are used:
 - `history/v0.1.1/` to `history/v0.2.1/` (the folders were `history/v1.1/` to `history/v2.1/`). Each `VERSION.md` title says its old name. The code inside each folder is unchanged, as it was at the time.
 - `history/README.md`, `history/DATA.md`, `README.md` and the site (`site/build.py`, live once merged to `main`).
 - Package and mod version: `0.2.2` in `pyproject.toml`, `src/toben/__init__.py` and `mod/.claude-plugin/plugin.json`.
-- GitHub tags and releases `v0.1.1` to `v0.2.1` (v0.2.1 is Latest) at the same commits as the old `v1.1` to `v2.1`, which were deleted.
+- GitHub tags and releases: **not renamed yet**. Claude's session isn't allowed to create or delete releases. After this branch is merged to `main` (the release notes link to `history/v0.1.x`), David runs `python3 docs/Claude/rename-toben-releases.py --apply` from toben-dev: it makes `v0.1.1` to `v0.2.1` at the same commits, with the same notes and model files, makes v0.2.1 Latest, then deletes the old `v1.1` to `v2.1`. Run it without `--apply` first to see the plan.
 
 Where the old numbers stay:
 

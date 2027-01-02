@@ -17,8 +17,9 @@ local router. Published on PyPI, Hugging Face and GitHub, with the full history 
   an aligned grid). `turn.step` sets the model on each main-loop request of the turn.
 - `history/`: v0.1.1 to v0.2.1 snapshots from the capstone repo, a `VERSION.md` each, the road
   (`history/README.md`), `DATA.md`, `data/labels.jsonl` (2,456 non-private rows), `docs/`.
-- Releases: git tags + GitHub releases v0.1.1 to v0.2.1 (v0.2.1 = Latest; renamed from v1.1 to
-  v2.1 on 2027-01-02); Hugging Face `Davi876598/token-manager-router-model` has folders and tags
+- Releases: git tags + GitHub releases still named v1.1 to v2.1 (v2.1 = Latest). To rename them to
+  v0.1.1 to v0.2.1, David runs toben-dev's `docs/Claude/rename-toben-releases.py --apply` after
+  merging the renumbering to `main`; Hugging Face `Davi876598/token-manager-router-model` has folders and tags
   for every version under the OLD names (v1.1 to v2.1); PyPI `toben` 2.1.0 (= v0.2.1) via trusted publishing (`.github/workflows/publish.yml`, environment `pypi`).
 - `site/`: toben.dev, a static site (Vercel project `toben`, root `site/`). `python site/build.py`
   writes `site/public/` (gitignored; Vercel runs the build). Look from the claude.ai design
